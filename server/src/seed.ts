@@ -44,7 +44,7 @@ const at = (daysAgo: number, hour = int(10, 18), min = int(0, 59)) => {
   const d = new Date(now - daysAgo * DAY); d.setHours(hour, min, 0, 0); return d;
 };
 
-const PASSWORD = 'Demo@12345';
+const PASSWORD = process.env.SEED_PASSWORD || 'Demo@12345';
 const pw = hashPassword(PASSWORD);
 
 const org = await db.one<{ id: number }>(`INSERT INTO organizations(name, settings) VALUES ($1,$2) RETURNING id`, ['Vistaar Business Solutions Pvt Ltd', JSON.stringify(DEFAULT_SETTINGS)]);

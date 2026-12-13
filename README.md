@@ -18,7 +18,7 @@ npm run setup        # installs server + web dependencies, builds both, seeds de
 npm start            # http://localhost:4000
 ```
 
-Demo accounts (password `Demo@12345`):
+Demo accounts (password `Demo@12345`, or `SEED_PASSWORD` if set when seeding):
 
 | Role | Email |
 |---|---|
