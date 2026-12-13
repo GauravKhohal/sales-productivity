@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: salesrecon
+      POSTGRES_USER: salesrecon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U salesrecon"]
+      interval: 5s
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["4000:4000"]
+    environment:
+      DATABASE_URL: postgres://salesrecon:${POSTGRES_PASSWORD:-change-me}@db:5432/salesrecon
+      STORAGE_ENCRYPTION_KEY: ${STORAGE_ENCRYPTION_KEY:?set STORAGE_ENCRYPTION_KEY (openssl rand -base64 32)}
+      TELEPHONY_WEBHOOK_SECRET: ${TELEPHONY_WEBHOOK_SECRET:?set TELEPHONY_WEBHOOK_SECRET}
+      CALENDAR_WEBHOOK_SECRET: ${CALENDAR_WEBHOOK_SECRET:?set CALENDAR_WEBHOOK_SECRET}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Local HTTP only. Remove behind HTTPS so session cookies are Secure.
+      COOKIE_SECURE: "false"
+    volumes: [recordings:/app/server/data]
+volumes:
+  pgdata:
+  recordings:
