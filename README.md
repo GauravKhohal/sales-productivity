@@ -61,5 +61,8 @@ docker compose exec app node dist/seed.js   # optional demo data
 ```
 Then see "Production deployment path" in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (managed Postgres, cloud object storage, KMS key, HTTPS, scheduler, STT vendor, telephony mapping).
 
+### Railway
+`railway.json` builds the Dockerfile. On the app service set `NODE_ENV=production`, `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `STORAGE_ENCRYPTION_KEY`, `TELEPHONY_WEBHOOK_SECRET`, `CALENDAR_WEBHOOK_SECRET`, `DATA_DIR=/app/server/data` (with a volume mounted there) and `RAILWAY_RUN_UID=0` (so the app can write to the volume). For demo data, also set `SEED_ON_START=true` and a private `SEED_PASSWORD`; the seed runs at startup only while the database has no users.
+
 ## Compliance note
 Recording requires documented client consent, employees must acknowledge a monitoring notice, recordings auto-expire, and AI results are advisory only. These controls are designed to support India's DPDP Act 2023 and call-recording consent practice. Have legal counsel review them before go-live.

@@ -335,7 +335,7 @@ await audit.log(O, admin, 'seed.completed', 'organization', O, { leads: allLeads
 void auditor;
 
 console.log(`\nSeed complete: ${reps.length} reps, ${allLeads.length} leads, ${res.created} anomalies.`);
-console.log(`\nDemo logins (password for all: ${PASSWORD})`);
+console.log(`\nDemo logins (password for all: ${process.env.SEED_PASSWORD ? "the SEED_PASSWORD value" : PASSWORD})`);
 console.log('  Super Admin   admin@vistaar.example');
 console.log('  Auditor       auditor@vistaar.example');
 console.log('  Sales Manager rohan.mehta@vistaar.example | anjali.deshpande@vistaar.example | karthik.iyer@vistaar.example');
