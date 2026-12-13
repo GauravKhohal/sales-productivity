@@ -32,7 +32,7 @@ export class LeadsController {
     const p = (v: unknown) => { params.push(v); return `$${params.length}`; };
     const ids = await this.scope.visibleUserIds(u);
     if (ids) where.push(`l.assigned_to = ANY(${p(ids)})`);
-    if (q.status) where.push(`l.status = ${p(q.status)}`);
+    if (q.status) where.push(`l.status = ANY(${p(q.status.split(','))}::text[])`); // one status or a comma-separated list
     if (q.assignedTo) where.push(`l.assigned_to = ${p(Number(q.assignedTo))}`);
     if (q.source) where.push(`l.lead_source = ${p(q.source)}`);
     if (q.classification) where.push(`l.verification_class = ${p(q.classification)}`);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { api, date, inr, label, qs } from '../api';
+import { api, date, inr, label, qs, QUALIFIED_OR_LATER } from '../api';
 import { useAuth } from '../auth';
 import { useLoad } from '../hooks';
 import { ClassBadge, Empty, ErrorBox, Modal, PageHead, ReviewBadge, ScoreChip, Spinner, StatusBadge } from '../components/ui';
@@ -26,7 +26,7 @@ export default function Leads() {
       </PageHead>
       <div className="filters">
         <input placeholder="Search name, company, ID, phone" value={f.q ?? ''} onChange={(e) => set('q', e.target.value)} style={{ minWidth: 240 }} />
-        <select value={f.status ?? ''} onChange={(e) => set('status', e.target.value)}><option value="">All statuses</option>{meta.data?.statuses.map((s: string) => <option key={s} value={s}>{label(s)}</option>)}</select>
+        <select value={f.status ?? ''} onChange={(e) => set('status', e.target.value)}><option value="">All statuses</option><option value={QUALIFIED_OR_LATER}>Qualified or later</option>{meta.data?.statuses.map((s: string) => <option key={s} value={s}>{label(s)}</option>)}</select>
         <select value={f.classification ?? ''} onChange={(e) => set('classification', e.target.value)}><option value="">All verification results</option>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
         <select value={f.reviewStatus ?? ''} onChange={(e) => set('reviewStatus', e.target.value)}><option value="">Any review status</option>{['pending', 'approved', 'rejected', 'clarification_requested', 'escalated'].map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>
         <select value={f.source ?? ''} onChange={(e) => set('source', e.target.value)}><option value="">All sources</option>{meta.data?.sources.map((s: string) => <option key={s}>{s}</option>)}</select>

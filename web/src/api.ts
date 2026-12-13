@@ -51,3 +51,6 @@ export const dateTime = (v?: string | null) =>
 export const ts = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const label = (s?: string | null) => (s ? s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '—');
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Lead statuses counted as "qualified" on the dashboard; usable as the leads list's status filter. */
+export const QUALIFIED_OR_LATER = 'qualified,meeting_scheduled,proposal,negotiation,won';

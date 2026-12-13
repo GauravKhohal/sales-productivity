@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, inr, isoDay, num, qs } from '../api';
+import { api, inr, isoDay, num, qs, QUALIFIED_OR_LATER } from '../api';
 import { useAuth } from '../auth';
 import { useLoad } from '../hooks';
 import { Card, ClassBadge, ErrorBox, PageHead, Spinner, Stat } from '../components/ui';
@@ -54,7 +54,7 @@ export default function Dashboard() {
             <Stat k="Connected vs unanswered" v={<>{num(k.callsConnected)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.callsUnanswered)}</span></>} sub={`${k.talkMinutes} min talk time`} to={activity('calls')} />
             <Stat k="Unique clients contacted" v={num(k.uniqueClients)} to={activity('feed')} />
             <Stat k="New leads" v={num(k.newLeads)} sub={`${k.verifiedLeads} verified · ${k.unverifiedLeads} unverified`} meter={[{ value: k.verifiedLeads, color: 'var(--good)' }, { value: k.unverifiedLeads, color: '#c9ced6' }]} to={leads()} />
-            <Stat k="Qualified vs rejected" v={<>{num(k.qualifiedLeads)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.rejectedLeads)}</span></>} sub="rejected = lost or review-rejected" to={leads({ status: 'qualified' })} />
+            <Stat k="Qualified vs rejected" v={<>{num(k.qualifiedLeads)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.rejectedLeads)}</span></>} sub="rejected = lost or review-rejected" to={leads({ status: QUALIFIED_OR_LATER })} />
             <Stat k="Meetings scheduled" v={num(k.meetingsScheduled)} sub={`${k.meetingsConducted} conducted · ${k.meetingsConfirmed} client-confirmed`} to={activity('meetings')} />
             <Stat k="Follow-up completion" v={k.followUpRate == null ? '—' : `${k.followUpRate}%`} sub={`${k.followUpsCompleted} of ${k.followUpsDue} due`} to={activity('follow-ups')} />
             <Stat k="Conversion ratio" v={`${k.conversionRatio}%`} sub={`${k.wonLeads} won of ${k.newLeads} leads`} to={leads({ status: 'won' })} />
