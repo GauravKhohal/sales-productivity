@@ -21,4 +21,5 @@ RUN mkdir -p data && chown -R node:node /app
 USER node
 EXPOSE 4000
 HEALTHCHECK CMD wget -qO- http://localhost:4000/api/health || exit 1
-CMD ["node", "dist/main.js"]
+# Set SEED_ON_START=true to load demo data at startup (it only runs while the database has no users).
+CMD ["sh", "-c", "if [ \"$SEED_ON_START\" = \"true\" ]; then node dist/seed.js; fi; exec node dist/main.js"]
