@@ -1,4 +1,5 @@
 import { ReactNode, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { label } from '../api';
 
 export const Spinner = ({ text = 'Loading…' }: { text?: string }) => <div className="spinner">{text}</div>;
@@ -23,10 +24,16 @@ export function Card({ title, extra, children, className = '' }: { title?: React
   );
 }
 
-export function Stat({ k, v, sub, meter }: { k: string; v: ReactNode; sub?: ReactNode; meter?: { value: number; color: string }[] }) {
+/** A KPI tile. With `to`, double-click (or Enter when focused) opens the drill-down view. */
+export function Stat({ k, v, sub, meter, to }: { k: string; v: ReactNode; sub?: ReactNode; meter?: { value: number; color: string }[]; to?: string }) {
+  const nav = useNavigate();
   const total = meter?.reduce((a, m) => a + m.value, 0) || 0;
+  const drill = to
+    ? { className: 'stat drill', role: 'link', tabIndex: 0, title: 'Double-click to view details', 'aria-label': `${k}: view details`,
+        onDoubleClick: () => nav(to), onKeyDown: (e: { key: string }) => { if (e.key === 'Enter') nav(to); } }
+    : { className: 'stat' };
   return (
-    <div className="stat">
+    <div {...drill}>
       <div className="k">{k}</div>
       <div className="v">{v}</div>
       {sub && <div className="sub">{sub}</div>}

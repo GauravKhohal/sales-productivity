@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, date, dateTime, label, qs } from '../api';
 import { useAuth } from '../auth';
 import { useLoad } from '../hooks';
@@ -9,8 +9,9 @@ import { LogCall, ScheduleMeeting, UpdateMeeting } from '../components/activityF
 export default function Activity() {
   const { me } = useAuth();
   const isRep = me!.role === 'sales_rep';
-  const [tab, setTab] = useState('feed');
-  const [userId, setUserId] = useState('');
+  const [sp] = useSearchParams(); // dashboard drill-downs pass ?tab=&userId=
+  const [tab, setTab] = useState(sp.get('tab') ?? 'feed');
+  const [userId, setUserId] = useState(sp.get('userId') ?? '');
   const [modal, setModal] = useState<string | null>(null);
   const [meeting, setMeeting] = useState<any>(null);
   const reps = useLoad(() => (isRep ? Promise.resolve({ reps: [] }) : api.get('/dashboard/filters')), []);

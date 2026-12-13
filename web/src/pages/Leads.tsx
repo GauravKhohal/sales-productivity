@@ -35,6 +35,11 @@ export default function Leads() {
           <option value="created:desc">Newest first</option><option value="score:asc">Lowest score first</option><option value="score:desc">Highest score first</option>
           <option value="value:desc">Highest value</option><option value="followup:asc">Next follow-up</option>
         </select>
+        {(f.from || f.to) && (
+          <button className="chip" title="Clear the date range" onClick={() => { const n = new URLSearchParams(sp); n.delete('from'); n.delete('to'); n.delete('page'); setSp(n, { replace: true }); }}>
+            Created {f.from ?? '…'} → {f.to ?? '…'} ✕
+          </button>
+        )}
       </div>
       <ErrorBox error={error} />
       <div className="card flush">

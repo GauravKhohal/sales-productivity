@@ -24,6 +24,9 @@ export default function Dashboard() {
   const { data, error, loading } = useLoad(() => api.get(`/dashboard${qs(f)}`), [JSON.stringify(f)]);
   const k = data?.kpis;
   const isRep = me!.role === 'sales_rep';
+  // Drill-down targets for the KPI tiles, carrying over the filters the lists support.
+  const leads = (extra: Record<string, string> = {}) => `/leads${qs({ from: f.from, to: f.to, source: f.source, assignedTo: f.userId, ...extra })}`;
+  const activity = (tab: string) => `/activity${qs({ tab, userId: f.userId })}`;
 
   return (
     <>
@@ -46,18 +49,18 @@ export default function Dashboard() {
       {loading && !data ? <Spinner /> : k && (
         <>
           <div className="grid g6">
-            {!isRep && <Stat k="Sales representatives" v={num(k.totalReps)} sub={`${k.activeReps} active in period`} />}
-            <Stat k="Calls made" v={num(k.calls)} sub={`${k.callsPerRep} per salesperson`} meter={[{ value: k.callsConnected, color: 'var(--series-1)' }, { value: k.callsUnanswered, color: '#c9ced6' }]} />
-            <Stat k="Connected vs unanswered" v={<>{num(k.callsConnected)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.callsUnanswered)}</span></>} sub={`${k.talkMinutes} min talk time`} />
-            <Stat k="Unique clients contacted" v={num(k.uniqueClients)} />
-            <Stat k="New leads" v={num(k.newLeads)} sub={`${k.verifiedLeads} verified · ${k.unverifiedLeads} unverified`} meter={[{ value: k.verifiedLeads, color: 'var(--good)' }, { value: k.unverifiedLeads, color: '#c9ced6' }]} />
-            <Stat k="Qualified vs rejected" v={<>{num(k.qualifiedLeads)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.rejectedLeads)}</span></>} sub="rejected = lost or review-rejected" />
-            <Stat k="Meetings scheduled" v={num(k.meetingsScheduled)} sub={`${k.meetingsConducted} conducted · ${k.meetingsConfirmed} client-confirmed`} />
-            <Stat k="Follow-up completion" v={k.followUpRate == null ? '—' : `${k.followUpRate}%`} sub={`${k.followUpsCompleted} of ${k.followUpsDue} due`} />
-            <Stat k="Conversion ratio" v={`${k.conversionRatio}%`} sub={`${k.wonLeads} won of ${k.newLeads} leads`} />
-            <Stat k="Pipeline value" v={inr(k.pipelineValue)} sub="open leads created in period" />
-            <Stat k="Revenue generated" v={inr(k.revenue)} sub="leads won in period" />
-            {isRep && <Stat k="Meetings conducted" v={num(k.meetingsConducted)} />}
+            {!isRep && <Stat k="Sales representatives" v={num(k.totalReps)} sub={`${k.activeReps} active in period`} to="/leaderboard" />}
+            <Stat k="Calls made" v={num(k.calls)} sub={`${k.callsPerRep} per salesperson`} meter={[{ value: k.callsConnected, color: 'var(--series-1)' }, { value: k.callsUnanswered, color: '#c9ced6' }]} to={activity('calls')} />
+            <Stat k="Connected vs unanswered" v={<>{num(k.callsConnected)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.callsUnanswered)}</span></>} sub={`${k.talkMinutes} min talk time`} to={activity('calls')} />
+            <Stat k="Unique clients contacted" v={num(k.uniqueClients)} to={activity('feed')} />
+            <Stat k="New leads" v={num(k.newLeads)} sub={`${k.verifiedLeads} verified · ${k.unverifiedLeads} unverified`} meter={[{ value: k.verifiedLeads, color: 'var(--good)' }, { value: k.unverifiedLeads, color: '#c9ced6' }]} to={leads()} />
+            <Stat k="Qualified vs rejected" v={<>{num(k.qualifiedLeads)} <span className="muted" style={{ fontSize: 15 }}>/ {num(k.rejectedLeads)}</span></>} sub="rejected = lost or review-rejected" to={leads({ status: 'qualified' })} />
+            <Stat k="Meetings scheduled" v={num(k.meetingsScheduled)} sub={`${k.meetingsConducted} conducted · ${k.meetingsConfirmed} client-confirmed`} to={activity('meetings')} />
+            <Stat k="Follow-up completion" v={k.followUpRate == null ? '—' : `${k.followUpRate}%`} sub={`${k.followUpsCompleted} of ${k.followUpsDue} due`} to={activity('follow-ups')} />
+            <Stat k="Conversion ratio" v={`${k.conversionRatio}%`} sub={`${k.wonLeads} won of ${k.newLeads} leads`} to={leads({ status: 'won' })} />
+            <Stat k="Pipeline value" v={inr(k.pipelineValue)} sub="open leads created in period" to={leads({ sort: 'value', dir: 'desc' })} />
+            <Stat k="Revenue generated" v={inr(k.revenue)} sub="leads won in period" to={leads({ status: 'won', sort: 'value', dir: 'desc' })} />
+            {isRep && <Stat k="Meetings conducted" v={num(k.meetingsConducted)} to={activity('meetings')} />}
           </div>
 
           <div className="grid g2 mt">
