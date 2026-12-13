@@ -1,6 +1,6 @@
 # SalesRecon — Sales Productivity & Lead Verification Platform
 
-Built from the requirements in `sales recon.docx`. Monitors sales-team productivity, verifies that reported leads are backed by real customer interactions, analyses consented client conversations, and gives managers an evidence-based review queue with an immutable audit trail.
+Built from a sales-recon requirements document (not included in this repository). Monitors sales-team productivity, verifies that reported leads are backed by real customer interactions, analyses consented client conversations, and gives managers an evidence-based review queue with an immutable audit trail.
 
 - **Frontend:** React + Vite (`web/`)
 - **Backend:** Node.js + NestJS (`server/`)
