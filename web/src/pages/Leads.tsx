@@ -21,7 +21,7 @@ export default function Leads() {
 
   return (
     <>
-      <PageHead title="Leads" sub={data ? `${data.total} leads` : undefined}>
+      <PageHead title="Leads" sub={data ? `${data.total} ${data.total === 1 ? 'lead' : 'leads'}` : undefined}>
         {canCreate && <button className="primary" onClick={() => setCreating(true)}>+ New lead</button>}
       </PageHead>
       <div className="filters">
