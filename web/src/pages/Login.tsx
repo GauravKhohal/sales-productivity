@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { ErrorBox } from '../components/ui';
@@ -19,6 +19,9 @@ export default function Login() {
   const [mfa, setMfa] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Only show and pre-fill Demo@12345 where the server still uses it (a deployment can set its own SEED_PASSWORD).
+  const [demoPw, setDemoPw] = useState(false);
+  useEffect(() => { api.get('/health').then((h) => setDemoPw(!!h.demoPassword)).catch(() => {}); }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -51,10 +54,10 @@ export default function Login() {
         )}
         <button className="primary" disabled={busy} style={{ justifyContent: 'center' }}>{busy ? 'Signing in…' : mfa ? 'Verify' : 'Sign in'}</button>
         <details className="small muted">
-          <summary>Demo accounts (password: Demo@12345)</summary>
+          <summary>Demo accounts {demoPw ? '(password: Demo@12345)' : '(password from your administrator)'}</summary>
           <div className="stack" style={{ marginTop: 8, gap: 4 }}>
             {DEMO.map(([r, e]) => (
-              <button type="button" key={e} className="sm" onClick={() => { setEmail(e); setPassword('Demo@12345'); }} style={{ justifyContent: 'space-between' }}>
+              <button type="button" key={e} className="sm" onClick={() => { setEmail(e); if (demoPw) setPassword('Demo@12345'); }} style={{ justifyContent: 'space-between' }}>
                 <span>{r}</span><span className="muted">{e}</span>
               </button>
             ))}

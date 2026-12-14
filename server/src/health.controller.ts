@@ -10,6 +10,7 @@ export class HealthController {
   @Get()
   async health() {
     await this.db.query('SELECT 1');
-    return { status: 'ok', db: this.db.driver };
+    // demoPassword: whether the sign-in page may show the published demo password (not when SEED_PASSWORD overrides it).
+    return { status: 'ok', db: this.db.driver, demoPassword: !process.env.SEED_PASSWORD };
   }
 }
